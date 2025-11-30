@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Digital Skill Mastery Quest | Qavahdemy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7; /* Warm neutral background */
+            color: #292524;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Chart Container Styling - Mandatory Strictness */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* max-w-xl equivalent */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F5F4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6D3D1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A8A29E;
+        }
+
+        .level-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .level-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .level-card.active {
+            border-color: #D97706; /* Amber-600 */
+            background-color: #FFFBEB; /* Amber-50 */
+            ring-width: 2px;
+            ring-color: #D97706;
+        }
+
+        .loot-box {
+            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 2px solid #FCD34D;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Unicode Icon helper */
+        .icon-lg {
+            font-size: 2rem;
+            line-height: 2.5rem;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals (Stone/Amber/Orange) for a grounded, academic yet exciting feel. -->
+    <!-- Application Structure Plan:
+         1. Hero Section: Introduces Qavahdemy and the 'Game' concept. Added direct Access Button.
+         2. The Skill Tree (Navigation): A grid of 6 cards representing the levels. This is the primary navigation.
+         3. Mission Control (Detail View): A dynamic split-screen showing the text content of the selected level alongside a 'Skill Attribute' radar chart to visualize the type of work. Includes Gemini AI 'Oracle' feature.
+         4. The Loot Box (Perks): A card-based layout revealing pricing and format.
+         5. Income Projection (Data Viz): A bar chart comparing income streams unlocked by the levels.
+         6. Footer/CTA: Final conversion point. UPDATED: Now includes direct link to Google Drive.
+    -->
+    <!-- Visualization & Content Choices:
+         1. Skill Attributes (Radar Chart): Goal -> Show the balance of Creativity vs Tech vs Logic vs Social for each level. Interaction -> Updates on Level Click. Justification -> Visualizes the 'vibe' of the skill set.
+         2. Income Potential (Bar Chart): Goal -> Compare 'Level 1' income scope vs 'Level 6' compound scope. Interaction -> Static visual impact. Justification -> Highlights the compounding value of the full course.
+         3. Interactive Cards: Goal -> Navigation. Interaction -> Click to set active state. Justification -> Intuitive exploration.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Header / Nav -->
+    <nav class="w-full bg-white/80 backdrop-blur-md border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏛️</span>
+                    <span class="font-display font-bold text-xl tracking-tight text-stone-900">Qavahdemy</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#map" class="text-stone-600 hover:text-amber-600 font-medium transition-colors">Skill Map</a>
+                    <a href="#loot" class="text-stone-600 hover:text-amber-600 font-medium transition-colors">Loot Box</a>
+                    <a href="#income" class="text-stone-600 hover:text-amber-600 font-medium transition-colors">Income Data</a>
+                </div>
+                <!-- Updated: Scrolls to Footer for Purchase -->
+                <button onclick="document.getElementById('access-section').scrollIntoView({behavior: 'smooth'})" class="bg-stone-900 text-white px-4 py-2 rounded-lg font-medium hover:bg-stone-800 transition-colors">
+                    Start Quest
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+        <!-- Hero Section -->
+        <section class="text-center space-y-6 max-w-4xl mx-auto">
+            <div class="inline-flex items-center px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-sm font-medium mb-4">
+                🚀 The Creator's Edition
+            </div>
+            <h1 class="text-5xl md:text-6xl font-display font-bold text-stone-900 tracking-tight leading-tight">
+                The Digital Skill <span class="text-amber-600">Mastery Quest</span>
+            </h1>
+            <p class="text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
+                Welcome, future Digital Architect. This isn't just a course; it's a <strong>6-Level Intensive Lecture Book</strong>. We've distilled years of pro experience into a blueprint to transform your phone into an ATM machine.
+            </p>
+            
+            <!-- Updated Hero Actions -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+                <button onclick="document.getElementById('map').scrollIntoView({behavior: 'smooth'})" class="px-8 py-3 bg-amber-600 text-white font-bold rounded-lg hover:bg-amber-700 transition-colors shadow-lg">
+                    Explore Levels
+                </button>
+                <a href="https://docs.google.com/document/d/1NKxcAm5Q13OS61ywfEy_kU0ougiZEp7ebYxevJ2Mmzg/edit?usp=drive_link" target="_blank" class="px-8 py-3 bg-white text-stone-800 font-bold border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors flex items-center justify-center gap-2">
+                    <span>📂</span> Access Drive
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-8">
+                <div class="p-4 bg-white rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-2xl mb-2">⚡️</div>
+                    <div class="font-bold text-stone-800">Mobile First</div>
+                    <div class="text-sm text-stone-500">Learn on your phone</div>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-2xl mb-2">💎</div>
+                    <div class="font-bold text-stone-800">High Income</div>
+                    <div class="text-sm text-stone-500">Unlock real earnings</div>
+                </div>
+                <div class="p-4 bg-white rounded-xl border border-stone-200 shadow-sm">
+                    <div class="text-2xl mb-2">📜</div>
+                    <div class="font-bold text-stone-800">Certified</div>
+                    <div class="text-sm text-stone-500">Boost your portfolio</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Skill Tree -->
+        <section id="map" class="scroll-mt-20">
+            <div class="mb-8 border-l-4 border-amber-500 pl-4">
+                <h2 class="text-3xl font-display font-bold text-stone-900">🗺️ The Skill Tree</h2>
+                <p class="text-stone-600 mt-2 max-w-3xl">
+                    Navigate your path to digital domination. Click any <strong>Level Card</strong> below to load the mission briefing, tools, and attribute analysis for that specific skill set.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="level-grid">
+                <!-- JS will populate these cards -->
+            </div>
+
+            <!-- Dynamic Mission Control Panel -->
+            <div class="bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden" id="mission-control">
+                <div class="bg-stone-900 text-white px-6 py-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-display font-bold text-xl tracking-wider uppercase" id="panel-title">Select a Level</h3>
+                        <p class="text-stone-400 text-sm" id="panel-subtitle">Mission Briefing Console</p>
+                    </div>
+                    <div class="text-2xl" id="panel-icon">🕹️</div>
+                </div>
+                
+                <div class="p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+                    <!-- Text Content -->
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-amber-600 font-bold uppercase text-xs tracking-widest mb-2">The Power</h4>
+                            <p class="text-lg text-stone-800 font-medium leading-relaxed" id="panel-power">
+                                Select a level from the grid above to view details.
+                            </p>
+                        </div>
+
+                        <div class="bg-stone-50 rounded-xl p-5 border border-stone-100">
+                            <h4 class="text-stone-500 font-bold uppercase text-xs tracking-widest mb-3">The Blueprint & Tools</h4>
+                            <ul class="space-y-3 text-stone-700" id="panel-blueprint">
+                                <!-- List items go here -->
+                            </ul>
+                        </div>
+
+                        <!-- Gemini Powered Feature -->
+                        <div class="bg-indigo-50 rounded-xl p-5 border border-indigo-100">
+                            <h4 class="text-indigo-700 font-bold uppercase text-xs tracking-widest mb-2">🔮 The Oracle's Chamber</h4>
+                            <p class="text-indigo-900 text-sm mb-4">
+                                Not sure if you're ready? Summon a real-world "Practice Quest" generated by AI to test your skills right now.
+                            </p>
+                            <div id="oracle-response-area" class="hidden mb-4 p-3 bg-white rounded border border-indigo-200 text-indigo-800 text-sm font-medium italic">
+                                <!-- Response goes here -->
+                            </div>
+                            <button id="btn-oracle" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm shadow-md">
+                                <span>✨ Summon Practice Quest</span>
+                            </button>
+                        </div>
+
+                        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+                            <h4 class="text-emerald-700 font-bold uppercase text-xs tracking-widest mb-2">💰 The Income Unlock</h4>
+                            <p class="text-emerald-900 font-medium" id="panel-income">
+                                --
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Visual Data Context -->
+                    <div class="bg-stone-50 rounded-xl p-6 border border-stone-100 flex flex-col items-center justify-center">
+                        <div class="w-full mb-4 text-center">
+                            <h4 class="font-display font-bold text-stone-800">Skill Attribute Analysis</h4>
+                            <p class="text-xs text-stone-500">Visualizing the required focus areas for this level.</p>
+                        </div>
+                        
+                        <!-- Chart Container -->
+                        <div class="chart-container">
+                            <canvas id="skillRadarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loot Box / Perks Section -->
+        <section id="loot" class="py-10 scroll-mt-20">
+            <div class="bg-stone-900 rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+                <!-- Decorative background elements -->
+                <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 50% 50%, #ffffff 2px, transparent 2px); background-size: 24px 24px;"></div>
+
+                <div class="relative z-10 max-w-3xl mx-auto space-y-8">
+                    <h2 class="text-3xl md:text-4xl font-display font-bold text-white">🎁 The Loot Box: Perks & Features</h2>
+                    <p class="text-stone-300">
+                        We've packed this guide with hidden tools and power-hacks. Here is what you unlock inside the Google Drive delivery system.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                        <div class="bg-stone-800 p-5 rounded-xl border border-stone-700 hover:border-amber-500 transition-colors group">
+                            <div class="text-2xl mb-2 group-hover:scale-110 transition-transform duration-300">⚡️</div>
+                            <h4 class="font-bold text-white mb-1">Instant Access</h4>
+                            <p class="text-stone-400 text-sm">Delivered straight to Google Drive. Mobile-first learning.</p>
+                        </div>
+                        <div class="bg-stone-800 p-5 rounded-xl border border-stone-700 hover:border-amber-500 transition-colors group">
+                            <div class="text-2xl mb-2 group-hover:scale-110 transition-transform duration-300">📜</div>
+                            <h4 class="font-bold text-white mb-1">Certification</h4>
+                            <p class="text-stone-400 text-sm">Formal certificate for EACH level to boost your profile.</p>
+                        </div>
+                        <div class="bg-stone-800 p-5 rounded-xl border border-stone-700 hover:border-amber-500 transition-colors group">
+                            <div class="text-2xl mb-2 group-hover:scale-110 transition-transform duration-300">🔑</div>
+                            <h4 class="font-bold text-white mb-1">Practical Focus</h4>
+                            <p class="text-stone-400 text-sm">Every hack is geared toward one thing: making money now.</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-amber-600 to-amber-800 p-5 rounded-xl border border-amber-500 shadow-lg transform scale-105">
+                            <div class="text-2xl mb-2">🤯</div>
+                            <h4 class="font-bold text-white mb-1">Insane Value</h4>
+                            <p class="text-amber-100 text-sm font-medium">Ridiculously low price of <span class="text-white font-bold text-lg">₦500 PER LEVEL</span>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Income Analytics Section -->
+        <section id="income" class="scroll-mt-20">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 space-y-4">
+                    <h2 class="text-3xl font-display font-bold text-stone-900">📈 Income Architecture</h2>
+                    <p class="text-stone-600">
+                        Understanding how these skills stack is crucial. While Level 1 allows for quick freelance wins, combining skills (Level 6) creates a multiplier effect on your earning potential.
+                    </p>
+                    <div class="p-4 bg-white rounded-lg border border-stone-200">
+                        <h4 class="font-bold text-stone-800 mb-2">The Multiplier Effect</h4>
+                        <p class="text-sm text-stone-500">
+                            A <span class="font-bold text-amber-600">Video Editor</span> earns X. <br>
+                            A <span class="font-bold text-amber-600">Video Editor + Strategist</span> earns 3X. <br>
+                            A <span class="font-bold text-amber-600">Full Stack Creator</span> runs the market.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
+                     <div class="mb-4 flex justify-between items-end">
+                        <h3 class="font-bold text-stone-800">Skill Value Projection</h3>
+                        <span class="text-xs text-stone-400 bg-stone-100 px-2 py-1 rounded">Relative Market Value</span>
+                     </div>
+                     <!-- Chart Container -->
+                    <div class="chart-container">
+                        <canvas id="incomeBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About / Footer -->
+        <section id="access-section" class="bg-stone-100 rounded-3xl p-8 md:p-16 text-center space-y-6">
+            <div class="inline-block p-3 bg-white rounded-full shadow-sm mb-2">
+                <span class="text-4xl">🏛️</span>
+            </div>
+            <h2 class="text-3xl font-display font-bold text-stone-900">About Qavahdemy</h2>
+            <p class="text-lg text-stone-600 max-w-2xl mx-auto">
+                Qavahdemy is dedicated to breaking down the barriers to digital entry. We don't just teach theory; we provide the "cheat codes" to the digital economy. This 1st Edition eBook is your passport.
+            </p>
+            
+            <div class="pt-6">
+                <p class="text-stone-500 font-medium mb-4">Ready to stop scrolling and start earning?</p>
+                <!-- UPDATED: Main Functional CTA -->
+                <a href="https://docs.google.com/document/d/1NKxcAm5Q13OS61ywfEy_kU0ougiZEp7ebYxevJ2Mmzg/edit?usp=drive_link" target="_blank" class="inline-block bg-amber-600 text-white text-lg font-bold px-8 py-4 rounded-full hover:bg-amber-700 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                    Start Level 1 Now - ₦500 (Google Drive)
+                </a>
+                <p class="text-xs text-stone-400 mt-4">Delivered via Google Drive • Secure Access</p>
+            </div>
+        </section>
+
+        <footer class="text-center text-stone-400 text-sm py-8 border-t border-stone-200 mt-12">
+            &copy; 2025 Qavahdemy. The Digital Skill Mastery Quest. All rights reserved.
+        </footer>
+
+    </main>
+
+    <script>
+        const apiKey = ""; // System will provide API key
+        
+        // Google Drive Link Constant (Placeholder)
+        const driveLink = "https://docs.google.com/document/d/1NKxcAm5Q13OS61ywfEy_kU0ougiZEp7ebYxevJ2Mmzg/edit?usp=drive_link"; 
+
+        // --- Data Source ---
+        const levels = [
+            {
+                id: 1,
+                title: "The Visual Alchemist",
+                subtitle: "Graphic Design Mastery",
+                icon: "🎨",
+                power: "Turn basic ideas into stunning, scroll-stopping visuals using just your phone.",
+                blueprint: [
+                    "<strong>Pixellab & Canva:</strong> Master tools that make design fast and free.",
+                    "<strong>Color Theory Cheat Code:</strong> Never guess colors again.",
+                    "<strong>Composition Hack:</strong> Arrange elements to be impossible to ignore.",
+                    "<strong>Logo & Branding Bibles:</strong> Create professional identities.",
+                    "<strong>Export Secrets:</strong> Pro settings for crystal-clear graphics."
+                ],
+                income: "Charge clients for social media content calendars, ad banners, and logo packages.",
+                stats: [90, 40, 60, 80, 50] // Creativity, Tech, Logic, Psychology, Business
+            },
+            {
+                id: 2,
+                title: "The Traffic Commander",
+                subtitle: "Digital Marketing",
+                icon: "📈",
+                power: "Stop being a digital whisper. Become the digital megaphone!",
+                blueprint: [
+                    "<strong>Online Presence Primer:</strong> Establish a professional footprint.",
+                    "<strong>Social Ecosystem:</strong> Algorithms for TikTok, IG, LinkedIn, FB.",
+                    "<strong>SEO Dungeon Crawl:</strong> Hacks for #1 spot (Free Traffic).",
+                    "<strong>Email Marketing Magic:</strong> Build lists that print money.",
+                    "<strong>Paid Ads Starter Pack:</strong> Meta & Google ads overview."
+                ],
+                income: "Become a freelance Digital Strategist, running targeted ad campaigns.",
+                stats: [40, 80, 90, 70, 80]
+            },
+            {
+                id: 3,
+                title: "The Conversion Sorcerer",
+                subtitle: "Copywriting",
+                icon: "✍️",
+                power: "Words are weapons. Learn to write content that compels people to take out their wallets.",
+                blueprint: [
+                    "<strong>Audience Persona:</strong> Get inside the head of your customer.",
+                    "<strong>AIDA Formula:</strong> 4-step structure for high-converting ads.",
+                    "<strong>Headline Hacking:</strong> 10 templates that guarantee a click.",
+                    "<strong>Sales Funnel Storytelling:</strong> Guide readers from curiosity to purchase."
+                ],
+                income: "Sell high-value services writing website copy, email sequences, or sales pages.",
+                stats: [85, 20, 70, 95, 60]
+            },
+            {
+                id: 4,
+                title: "The Motion Master",
+                subtitle: "Video Editing",
+                icon: "🎬",
+                power: "Video is King. Turn raw footage into viral, addictive visual stories using mobile apps.",
+                blueprint: [
+                    "<strong>Mobile Tool Kit (CapCut, InShot):</strong> Be fluent in mobile editing.",
+                    "<strong>Scroll-Stop Technique:</strong> Cuts/effects for Reels & TikTok.",
+                    "<strong>Dynamic Text & Transitions:</strong> Adding professional polish.",
+                    "<strong>Sound & Mood:</strong> Using audio to enhance emotion.",
+                    "<strong>Pro Export Settings:</strong> Sharp, fast-loading videos."
+                ],
+                income: "Edit videos for content creators, influencers, or small businesses.",
+                stats: [80, 85, 50, 60, 50]
+            },
+            {
+                id: 5,
+                title: "The Platform Pilot",
+                subtitle: "Social Media Management",
+                icon: "📱",
+                power: "Go from posting randomly to strategically growing and monetizing massive communities.",
+                blueprint: [
+                    "<strong>Content Calendar Architecture:</strong> Set it and forget it systems.",
+                    "<strong>Organic Growth Glitches:</strong> Increase followers without ads.",
+                    "<strong>Analytics Tracker:</strong> Read the data to know what to scale.",
+                    "<strong>Community Management:</strong> Turn followers into raving fans."
+                ],
+                income: "Charge monthly retainers to manage accounts for multiple clients.",
+                stats: [60, 60, 80, 85, 90]
+            },
+            {
+                id: 6,
+                title: "The Wealth Builder",
+                subtitle: "Freelancing & Income",
+                icon: "💎",
+                power: "The Grand Finale. Connect all your skills to real money. Stop learning, start earning!",
+                blueprint: [
+                    "<strong>Skill Identification:</strong> Pinpoint your unique combo.",
+                    "<strong>Platform Dominance:</strong> Winning on Fiverr, Upwork, Local.",
+                    "<strong>Pricing Power Play:</strong> Set rates that reflect value.",
+                    "<strong>Portfolio Builder Hack:</strong> Create a portfolio without clients.",
+                    "<strong>Client Relationship Magic:</strong> Turn jobs into contracts."
+                ],
+                income: "We reveal 3 specific ways to bundle skills and scale beyond freelancing.",
+                stats: [30, 50, 90, 80, 100]
+            }
+        ];
+
+        // --- State Management ---
+        let currentLevelIndex = 0;
+        let skillRadarChart = null;
+        let incomeBarChart = null;
+
+        // --- DOM Elements ---
+        const levelGrid = document.getElementById('level-grid');
+        const panelTitle = document.getElementById('panel-title');
+        const panelSubtitle = document.getElementById('panel-subtitle');
+        const panelIcon = document.getElementById('panel-icon');
+        const panelPower = document.getElementById('panel-power');
+        const panelBlueprint = document.getElementById('panel-blueprint');
+        const panelIncome = document.getElementById('panel-income');
+        const btnOracle = document.getElementById('btn-oracle');
+        const oracleResponseArea = document.getElementById('oracle-response-area');
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGrid();
+            initCharts();
+            loadLevel(0); // Load Level 1 by default
+            setupOracle();
+        });
+
+        // --- Functions ---
+
+        function renderGrid() {
+            levelGrid.innerHTML = levels.map((level, index) => `
+                <div class="level-card bg-white p-6 rounded-xl border-2 border-transparent shadow-sm hover:shadow-md" 
+                     onclick="loadLevel(${index})"
+                     id="card-${index}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-stone-50 rounded-lg text-2xl">${level.icon}</div>
+                        <span class="text-xs font-bold bg-stone-100 text-stone-500 px-2 py-1 rounded">LVL ${level.id}</span>
+                    </div>
+                    <h3 class="font-bold text-stone-900 text-lg leading-tight mb-1">${level.title}</h3>
+                    <p class="text-sm text-stone-500">${level.subtitle}</p>
+                </div>
+            `).join('');
+        }
+
+        function loadLevel(index) {
+            currentLevelIndex = index;
+            const data = levels[index];
+
+            // Update UI Active State
+            document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(`card-${index}`).classList.add('active');
+
+            // Update Panel Text
+            panelTitle.textContent = `Level ${data.id}: ${data.title}`;
+            panelSubtitle.textContent = data.subtitle;
+            panelIcon.textContent = data.icon;
+            panelPower.textContent = data.power;
+            panelIncome.textContent = data.income;
+
+            // Update List
+            panelBlueprint.innerHTML = data.blueprint.map(item => 
+                `<li class="flex items-start text-sm"><span class="mr-2 text-amber-500">➤</span><span>${item}</span></li>`
+            ).join('');
+
+            // Reset Oracle State when changing levels
+            oracleResponseArea.classList.add('hidden');
+            oracleResponseArea.innerHTML = '';
+            btnOracle.disabled = false;
+            btnOracle.innerHTML = `<span>✨ Summon Practice Quest</span>`;
+
+
+            // Update Chart
+            updateRadarChart(data);
+
+            // Scroll to panel on mobile
+            if(window.innerWidth < 768) {
+                document.getElementById('mission-control').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+            }
+        }
+
+        // --- Gemini AI Feature ---
+        function setupOracle() {
+            btnOracle.addEventListener('click', async () => {
+                const levelData = levels[currentLevelIndex];
+                
+                // Loading UI
+                btnOracle.disabled = true;
+                btnOracle.innerHTML = `<span class="spinner"></span> <span>Consulting the Oracle...</span>`;
+                oracleResponseArea.classList.add('hidden');
+
+                const prompt = `You are a Quest Giver in a digital freelancer RPG. The user is a level ${levelData.id} student of "${levelData.title}" (${levelData.subtitle}). Generate a fun, concrete, 1-sentence 'Mini-Boss' freelance task for them to practice this specific skill right now (e.g., 'Design a logo for a Cyberpunk Cafe', 'Write a 200-word ad for a luxury watch'). Keep it exciting and brief.`;
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [{ text: prompt }]
+                            }]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Oracle Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const aiText = data.candidates[0].content.parts[0].text;
+
+                    // Display Result
+                    oracleResponseArea.innerHTML = `<strong>🔮 Quest Accepted:</strong> "${aiText}"`;
+                    oracleResponseArea.classList.remove('hidden');
+
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    oracleResponseArea.innerHTML = `<strong>⚠️ Oracle Error:</strong> The spirits are quiet. (Check console/API Key)`;
+                    oracleResponseArea.classList.remove('hidden');
+                } finally {
+                    btnOracle.disabled = false;
+                    btnOracle.innerHTML = `<span>✨ Summon Another Quest</span>`;
+                }
+            });
+        }
+
+        // --- Chart.js Implementations ---
+
+        function initCharts() {
+            // 1. Radar Chart for Skills
+            const ctxRadar = document.getElementById('skillRadarChart').getContext('2d');
+            
+            skillRadarChart = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: ['Creativity', 'Tech Skill', 'Logic/Strategy', 'Psychology', 'Business'],
+                    datasets: [{
+                        label: 'Skill Attribute Profile',
+                        data: [0,0,0,0,0], // Initial placeholder
+                        backgroundColor: 'rgba(217, 119, 6, 0.2)', // Amber-600
+                        borderColor: 'rgba(217, 119, 6, 1)',
+                        pointBackgroundColor: 'rgba(217, 119, 6, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(217, 119, 6, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#E7E5E4' },
+                            grid: { color: '#E7E5E4' },
+                            pointLabels: {
+                                font: { size: 12, family: 'Inter' },
+                                color: '#44403C'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false } // Hide numbers for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Bar Chart for Income Projection
+            const ctxBar = document.getElementById('incomeBarChart').getContext('2d');
+            
+            // Hypothetical data representing "Value" of the skill in the marketplace relative to each other
+            incomeBarChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Graphic Design', 'Marketing', 'Copywriting', 'Video Editing', 'Social Media', 'Freelance Biz'],
+                    datasets: [{
+                        label: 'Market Demand Score',
+                        data: [65, 85, 75, 90, 80, 100],
+                        backgroundColor: [
+                            '#D6D3D1', // Stone 300
+                            '#D6D3D1',
+                            '#D6D3D1',
+                            '#D6D3D1',
+                            '#D6D3D1',
+                            '#D97706'  // Amber 600 (The goal)
+                        ],
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: { display: false } // Abstract "Score"
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 10, family: 'Inter' },
+                                autoSkip: false,
+                                maxRotation: 45,
+                                minRotation: 0
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => `Level ${items[0].dataIndex + 1}: ${items[0].label}`,
+                                label: (item) => `Demand Score: ${item.raw}/100`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateRadarChart(levelData) {
+            if (!skillRadarChart) return;
+            
+            // Animation for data update
+            skillRadarChart.data.datasets[0].data = levelData.stats;
+            skillRadarChart.data.datasets[0].label = levelData.title;
+            skillRadarChart.update();
+        }
+
+    </script>
+</body>
+</html>
